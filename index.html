@@ -253,6 +253,71 @@ const FGROUPS = {
     'Laurel': byName(/laurel/i), 'Restaurant Ware': byName(/restaurant/i), 'Alice': byName(/\balice\b/i), 'Shell': it => /\bshell\b/i.test(it.name || '') && !['Advertising', 'Character'].includes(it.color),
     'Sheaves of Wheat': byName(/sheaves/i), 'Three Bands': byName(/three ?band|3 ?band/i), 'Philbe': byName(/philbe/i), 'Lace Edge': byName(/lace ?edge/i)}
 };
+// Subject words people search for, each with the name words that count as a match.
+const SUBJECTS = (() => {
+  const B = 'bird birds eagle owl duck ducks goose swan oriole songbird cardinal bluebird pheasant quail turkey rooster hen chicken poultry flamingo parrot penguin pelican seagull gull dove pigeon hummingbird woodpecker tweety game-bird bluejay peacock stork crane heron'.split(' ');
+  const D = 'dog dogs puppy beagle snoopy scooby scrappy pluto poodle collie terrier hound bulldog dachshund paw husky'.split(' ');
+  const C = 'cat cats kitten kitty garfield tiger lion leopard cheetah'.split(' ');
+  const SEA = 'fish fishing whale dolphin shark seal crab lobster shrimp octopus seaworld seashell starfish'.split(' ');
+  const BUG = 'butterfly bee ladybug lovebugs caterpillar dragonfly insect'.split(' ');
+  const FARM = 'cow cattle bull horse pony pig piggy sheep lamb goat donkey mule ranch farm farmer farmers barn tractor poultry'.split(' ');
+  const WILD = 'deer elk moose bear bears rabbit bunny jackrabbit jackrabbits squirrel fox foxy wolf raccoon frog bullfrog turtle elephant monkey giraffe zebra kangaroo koala panda camel snake dinosaur mouse mice mickey minnie'.split(' ');
+  const ANIMAL = [...B, ...D, ...C, ...SEA, ...BUG, ...FARM, ...WILD, 'animal', 'animals', 'pet', 'pets', 'zoo', 'purina', 'tiki'];
+  const FLOWER = 'flower flowers floral blossom bloom rose roses daisy tulip poppy pansy primrose honeysuckle gerbera azalea forget-me-not fleurette violet lily lilies cornflower bluets marguerite sunflower carnation orchid fleur-de-lis ivy laurel leaf leaves wheat sheaves garden'.split(' ');
+  const FRUIT = 'fruit fruits apple apples strawberry strawberries cherry cherries grape grapes pear plum lemon banana berry berries raspberry blueberry pineapple watermelon melon avocado'.split(' ');
+  const VEG = 'vegetable vegetables carrot tomato corn potato onion pea peas bean beans pepper mushroom pumpkin cabbage'.split(' ');
+  const FOOD = [...FRUIT, ...VEG, 'food', 'burger', 'mcdonald', "mcdonald's", 'taco', 'donut', 'bagel', 'pizza', 'steak', 'steakhouse', 'sirloin', 'beef', 'meat', 'heinz', "campbell's", 'quaker', 'oats', 'nabisco', 'crunch', 'candy', 'sweets', 'chocolate', 'cocoa', 'hershey', 'hersheypark', 'cookie', 'popcorn', 'gerber', "gerber's", 'similac', 'chef', 'restaurant', 'cafe', 'diner', 'grill', 'nosh', 'dumplin', 'shortcake', 'tart', 'yum'];
+  const DRINK = 'coffee tea cocoa beer wine soda cola coca-cola pepsi hires root-beer juice grog drink drinks percolator bosco'.split(' ');
+  const CAR = 'car cars auto automotive buick chevrolet chevy corvette ford mustang toyota mopar plymouth lincoln mercury packard cadillac dodge jeep gm general-motors motor motors speedway race racing drag tire tires goodyear dunlop wrecker towing truck trucks peterbilt pickup bus harley-davidson harley motorcycle aamco napa piston engine garage'.split(' ');
+  const OIL = 'oil gas petrol gasoline esso amoco bp chevron skelly phillips gulf gulfpride texaco mobil sinclair sunoco conoco cenex standard bardahl fuel'.split(' ');
+  const AIR = 'airline airlines air plane airplane aircraft aviation boeing beechcraft vertol aerocondor ecuatoriana skyliner jet flying pilot nasa space shuttle rocket'.split(' ');
+  const TRAIN = 'train railroad railway rail pullman locomotive'.split(' ');
+  const SPORT = 'sport sports baseball football basketball soccer tennis golf bowling hockey skating skate skateboard jogging olympics racing race fishing hunting team phillies steelers cubs red-sox royals pirates hoosiers jackrabbits pinball'.split(' ');
+  const SCHOOL = 'school college university academy reunion education student graduate'.split(' ');
+  const MONEY = 'bank banking savings credit union trust insurance mutual finance financial loan dollar'.split(' ');
+  const XMAS = 'christmas xmas santa noel merry holly snow snowman reindeer pine cone winter holiday holidays'.split(' ');
+  const HOLIDAY = [...XMAS, 'halloween', 'easter', 'birthday', 'anniversary', 'valentine', 'thanksgiving', 'fireworks', 'new year'];
+  const TOON = 'cartoon cartoons character characters comic comics disney mickey minnie donald goofy pluto snoopy peanuts charlie-brown woodstock batman superman garfield ziggy looney-tunes bugs-bunny tweety flintstones scooby scrappy-doo strawberry-shortcake kewpie davy-crockett elvis wonderland bo-peep'.split(' ');
+  const PLACE = 'state states city town souvenir usa america american canada japan hawaii hawaiian texas ohio illinois indiana arkansas georgia montana dakota washington new-york chicago boston philadelphia pittsburgh omaha calgary quebec niagara canyon lake mountain beach resort hotel inn lodge museum travel'.split(' ');
+  const MILITARY = 'army navy military cavalry seabees guard legion veteran marines air-force soldier'.split(' ');
+  const LOVE = 'love heart hearts lovers valentine kiss romance'.split(' ');
+  const FAITH = 'prayer church faith bible religious god jesus freemason'.split(' ');
+  const KIDS = 'child children kid kids baby kiddie toy toys nursery school'.split(' ');
+  const SKY = 'star stars sun sunrise moon horoscope zodiac rainbow sky starshine'.split(' ');
+  const PATTERN = 'pattern print prints dot dots polka stripe stripes gingham plaid check mosaic diamond swirl band bands lace'.split(' ');
+  const ADS = ['advertising', 'advertisement', 'advert', 'ad', 'ads', 'logo', 'company', 'brand', 'promo', 'promotional'];
+  const map = {
+    animal: ANIMAL, animals: ANIMAL, bird: B, birds: B, dog: D, dogs: D, puppy: D, cat: C, cats: C, 'big cat': C,
+    fish: SEA, sea: SEA, ocean: SEA, marine: SEA, insect: BUG, bug: BUG, bugs: BUG, farm: FARM, wildlife: WILD,
+    flower: FLOWER, flowers: FLOWER, floral: FLOWER, plant: FLOWER, plants: FLOWER, botanical: FLOWER, nature: [...FLOWER, ...ANIMAL],
+    fruit: FRUIT, fruits: FRUIT, vegetable: VEG, vegetables: VEG, veggie: VEG, food: FOOD, restaurant: FOOD, drink: DRINK, drinks: DRINK, beverage: DRINK,
+    car: CAR, cars: CAR, auto: CAR, automobile: CAR, vehicle: [...CAR, ...AIR, ...TRAIN], vehicles: [...CAR, ...AIR, ...TRAIN], transport: [...CAR, ...AIR, ...TRAIN], truck: CAR,
+    oil: OIL, gas: OIL, petrol: OIL, fuel: OIL, airline: AIR, airplane: AIR, plane: AIR, aviation: AIR, space: AIR, train: TRAIN, railroad: TRAIN,
+    sport: SPORT, sports: SPORT, team: SPORT, school: SCHOOL, college: SCHOOL, university: SCHOOL, bank: MONEY, money: MONEY, finance: MONEY, insurance: MONEY,
+    christmas: XMAS, xmas: XMAS, holiday: HOLIDAY, holidays: HOLIDAY, festive: HOLIDAY, winter: XMAS,
+    cartoon: TOON, cartoons: TOON, character: TOON, characters: TOON, comic: TOON, comics: TOON,
+    place: PLACE, places: PLACE, souvenir: PLACE, travel: PLACE, state: PLACE, city: PLACE, military: MILITARY, love: LOVE, romance: LOVE, religion: FAITH, religious: FAITH, faith: FAITH,
+    kid: KIDS, kids: KIDS, child: KIDS, children: KIDS, baby: KIDS, sky: SKY, celestial: SKY, astrology: SKY, pattern: PATTERN, geometric: PATTERN,
+    advertising: ADS, advertisement: ADS, ad: ADS, ads: ADS, advert: ADS, logo: ADS, company: ADS, brand: ADS, promotional: ADS
+  };
+  const out = {};
+  for (const [k, list] of Object.entries(map)) out[k] = [...new Set(list.map(t => t.toLowerCase()))].map(t => new RegExp('(^|[^a-z])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[- ]?') + '(s|es)?($|[^a-z])'));
+  return out;
+})();
+const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A style matches when every search word starts a word in its name, type, colour, shop or own notes,
+// or is a subject (animal, bird, flower, car...) that one of its name words belongs to.
+function searchHit(it, words) {
+  const notes = /^Added from /i.test(it.notes || '') ? '' : (it.notes || '');
+  const hay = [it.name, it.type, it.color, it.source, notes].join(' ').toLowerCase(), nameCol = [it.name, it.color].join(' ').toLowerCase();
+  return words.every(w => {
+    const ws = w.replace(/-/g, ' ');
+    if (new RegExp('(^|[^a-z0-9])' + reEsc(ws)).test(hay.replace(/-/g, ' '))) return true;
+    if (w.length > 3 && /s$/.test(w) && new RegExp('(^|[^a-z0-9])' + reEsc(w.slice(0, -1))).test(hay)) return true;
+    const rs = SUBJECTS[w] || SUBJECTS[w.replace(/e?s$/, '')];
+    return !!rs && rs.some(r => r.test(nameCol));
+  });
+}
 const F = () => Array.isArray(view.filter) ? view.filter : view.filter ? [view.filter] : [];
 function matchF(id) {
   const fs = F(), it = items[id];
@@ -270,7 +335,7 @@ function visibleIds() {
   const f = view.filter;
   const words = (view.q || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
   if (words.length) {
-    ids = ids.filter(id => { const it = items[id], hay = [it.name, it.type, it.color, it.notes, it.source].join(' ').toLowerCase().replace(/-/g, ' ') + ' ' + [it.name, it.color].join(' ').toLowerCase(); return words.every(w => hay.includes(w.replace(/-/g, ' ')) || hay.includes(w)); });
+    ids = ids.filter(id => searchHit(items[id], words));
     if (F().length) ids = ids.filter(matchF);
   } else if (F().length) ids = ids.filter(matchF);
   else ids = ids.filter(id => cats(items[id]).includes(view.tab));

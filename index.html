@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fire King Index</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fire King">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Roboto+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111613);--ink:light-dark(#111111,#f1f4f2);--soft:light-dark(#5f6662,#a8b2ac);
+--chip:light-dark(#eef2ef,#1f2723);--line:light-dark(#e3e8e4,#2a332e);--red:#e60023;--jade:#5fae74;--sheet:light-dark(#ffffff,#1a201d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Condensed","Helvetica Neue Condensed","HelveticaNeue-Condensed","Helvetica LT Std Cond","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px}
+:focus-visible{outline:3px solid var(--jade);outline-offset:2px;border-radius:8px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+.hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.srch{position:relative;flex:1 1 160px;display:flex;align-items:center}
+.srch svg{position:absolute;left:12px;width:18px;height:18px;color:var(--soft);pointer-events:none}
+#q{border-radius:22px;background:var(--chip);border:0;padding:0 38px 0 38px;min-height:44px;font-size:16px}
+#q::-webkit-search-cancel-button{display:none}
+#qClear{position:absolute;right:2px;min-width:40px;min-height:40px;border-radius:50%;font-size:20px;color:var(--soft);display:none}
+@media (max-width:640px){.srch{order:3;flex-basis:calc(100% - 140px)}#filterBtn{order:4}h1{flex:1 1 auto}}
+h1{font:400 clamp(34px,9vw,46px)/1.05 "Yellowtail","Brush Script MT",cursive;margin:0 auto 0 4px;color:var(--ink)}
+h1 b{color:var(--jade);font:inherit}
+.ib{display:grid;place-items:center;border-radius:50%}
+.ib svg{width:26px;height:26px}
+#filterBtn{display:flex;gap:4px;align-items:center;border-radius:22px;padding:0 12px;background:var(--chip);font-weight:600;font-size:15px}
+#filterBtn svg{width:18px;height:18px}
+nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:6px 4px 0}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;font-size:18px;font-weight:600;padding:6px 0 8px;border-bottom:3px solid transparent;border-radius:0;min-width:0}
+nav button[aria-selected=true]{border-color:var(--ink)}
+#sub{font-size:13px;color:var(--soft);padding:6px 4px 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#sub button{min-height:0;min-width:0;color:var(--ink);text-decoration:underline;font-size:13px}
+main{padding:4px 8px calc(24px + env(safe-area-inset-bottom,0px))}
+#grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:10px;align-items:start}
+.col{display:grid;gap:14px}
+.pin{position:relative}
+.pic{display:block;width:100%;border-radius:18px;overflow:hidden;padding:0;min-height:0;background:var(--chip)}
+.pic svg,.pic img{display:block;width:100%;height:auto}
+.pic img{object-fit:cover;background:#fff}
+.heart{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#fffffff0;display:grid;place-items:center;pointer-events:none}
+.heart svg{width:17px;height:17px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;padding:4px 2px 0 4px}
+.val{font-weight:700;font-size:16px;line-height:1.2}
+.nm{font-size:13px;color:var(--soft);line-height:1.3;margin-top:1px}
+.more{min-height:36px;min-width:40px;border-radius:50%;display:grid;place-items:center;margin-top:-4px}
+.more svg{width:22px;height:22px}
+.empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:48px 16px}
+#scrim{position:fixed;inset:0;background:#0007;z-index:20;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--sheet);border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;display:none;max-width:640px;margin:0 auto;box-shadow:0 -8px 30px #0003}
+.sheet.on,#scrim.on{display:block}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h2{font-size:20px;margin:4px 0 10px;text-align:center}
+.mi{display:flex;align-items:center;gap:14px;width:100%;padding:10px 6px;font-size:17px;font-weight:600;text-align:left;border-radius:12px}
+.mi:hover{background:var(--chip)}
+.mi svg{width:24px;height:24px;flex:none}
+.grp{font-size:13px;color:var(--soft);margin:12px 6px 2px;font-weight:600}
+.opt{display:inline-flex;align-items:center;border-radius:22px;background:var(--chip);padding:0 14px;margin:4px 4px 0 0;font-weight:600;font-size:15px}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#dPic{border-radius:18px;overflow:hidden;max-width:360px;margin:0 auto}
+#dPic svg,#dPic img{display:block;width:100%;height:auto}
+.dh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:12px 0 4px}
+.dh h3{margin:0;font-size:20px;line-height:1.2}
+.big{font-size:28px;font-weight:700;text-align:right;line-height:1}
+.sm{font-size:13px;color:var(--soft)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}
+.stats b{display:block;font-size:17px}
+.spark{width:100%;height:56px;display:block}
+.ls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ls a{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.ls .p{font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border-radius:22px;background:var(--chip);padding:0 16px;font-weight:600}
+.btn.pri{background:var(--red);color:#fff}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:24px;z-index:30;display:none;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
+#toast button{color:#fff;text-decoration:underline;min-height:32px}
+@media (min-width:700px){#grid{--cols:3}}@media (min-width:1000px){#grid{--cols:4}}
+#lock{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;padding:24px}
+#lock form{width:100%;max-width:340px;text-align:center}
+#lock h1{margin:0 0 6px}
+#lock p{color:var(--soft);font-size:14px;margin:6px 0 16px}
+#lock .btn{width:100%;margin-top:12px;min-height:48px}
+#lockErr{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.rem{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:500;font-size:14px;margin-top:12px}
+.rem input{width:20px;min-height:20px;height:20px;margin:0}
+img[data-ph]:not([src]){background:var(--chip)}
+</style>
+</head>
+<body>
+<div id="lock"><form id="lockForm" autocomplete="on">
+  <h1>Fire King <b>Index</b></h1>
+  <p>Enter the family password to open the price guide.</p>
+  <input type="text" name="username" value="fireking" autocomplete="username" hidden>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+  <label class="rem"><input type="checkbox" id="remember" checked> Remember on this phone</label>
+  <button class="btn pri" id="unlockBtn" type="submit">Open</button>
+  <div id="lockErr" role="alert"></div>
+</form></div>
+<header>
+  <div class="hd">
+    <h1>Fire King <b>Index</b></h1>
+    <div class="srch" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search styles" aria-label="Search styles by keyword" autocomplete="off" enterkeyhint="search"><button type="button" id="qClear" aria-label="Clear search">×</button></div>
+    <button id="filterBtn" aria-haspopup="dialog" aria-label="More categories"><span id="filterLbl">Filter</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <nav id="tabs" role="tablist"></nav>
+  <div id="sub"><span id="status">Loading prices…</span><span id="clear"></span></div>
+</header>
+<main><div id="grid"><div class="empty">Loading styles…</div></div></main>
+
+<div id="scrim"></div>
+<section class="sheet" id="menuSheet" role="dialog" aria-label="Style options"><div class="grab"></div><h2 id="mTitle"></h2>
+  <button class="mi" id="mHeart"></button>
+  <button class="mi" id="mShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>Share</button>
+  <button class="mi" id="mOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>See listings and price history</button>
+</section>
+<section class="sheet" id="filterSheet" role="dialog" aria-label="Choose categories"><div class="grab"></div><h2>Show</h2><div id="fBody"></div>
+  <div class="row"><button class="btn pri" id="fDone">Done</button><button class="btn" id="fClear" type="button">Clear all</button></div></section>
+<section class="sheet" id="detailSheet" role="dialog" aria-label="Style details"><div class="grab"></div><div id="dBody"></div></section>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Prices are stored in USD; shown in Hong Kong dollars (pegged near 7.8). meta/status.hkdPerUsd overrides.
+let HKD = 7.78;
+const money = n => (typeof n === 'number' && isFinite(n)) ? 'HK$' + Math.round(n * HKD).toLocaleString('en-HK') : '—';
+const safeUrl = u => /^https:\/\//i.test(String(u || '')) ? String(u) : '';
+const TABS = ['Mug', 'Jade-ite', 'Cup & Saucer', 'Milk-White'];
+const TYPES = ['Mug', 'Cup & Saucer', 'Plate', 'Bowl', 'Other'];
+const COLORS = ['Jade-ite', 'Milk-White', 'Peach Lustre', 'Turquoise Blue', 'Ivory', 'Sapphire Blue', 'Azurite', 'Pink', 'Advertising', 'Character', 'Print', 'Colour', 'Clear', 'Other'];
+const HEART = f => `<svg viewBox="0 0 24 24" fill="${f ? '#e60023' : 'none'}" stroke="${f ? '#e60023' : 'currentColor'}" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>`;
+const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+
+/* ---------- drawings ---------- */
+const PAL = {
+  'Jade-ite':      {b:'#9fd4aa', d:'#6fb782', l:'#d2efd7', bg:['#f3ece0','#e4d9c6']},
+  'Milk-White':    {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#cfe0e6','#b7cdd5']},
+  'Ivory':         {b:'#f2e8cc', d:'#d8c9a0', l:'#fbf6e6', bg:['#d8dccf','#c3c9b8']},
+  'Peach Lustre':  {b:'#f0be93', d:'#cf8f62', l:'#fbe0c6', bg:['#e6e8ef','#cfd2de']},
+  'Turquoise Blue':{b:'#8fd2cf', d:'#5cb3b0', l:'#c6ebe8', bg:['#f4e6dc','#e7d2c3']},
+  'Sapphire Blue': {b:'#c9dcf0', d:'#8eaed3', l:'#eef4fb', bg:['#efe9df','#ddd4c6']},
+  'Azurite':       {b:'#c7d9ec', d:'#94b2d4', l:'#e8f0f8', bg:['#efe6dc','#ddd0c2']},
+  'Advertising':   {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#e9e3d6','#d8cfbf']},
+  'Character':     {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#e3e9e6','#cfd9d4']},
+  'Print':         {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#efe3e3','#dccbcb']},
+  'Colour':        {b:'#e8a85a', d:'#c27f35', l:'#f6d3a6', bg:['#e3e6ec','#cdd2dc']},
+  'Clear':         {b:'#eef4f6', d:'#c5d3d8', l:'#ffffff', bg:['#e9e3d6','#d8cfbf']},
+  'Other':         {b:'#e9e3d6', d:'#c8bfae', l:'#f8f4ea', bg:['#dfe7e2','#c9d6cf']}
+};
+const ASPECT = {mug:1.22, cup:0.9, plate:1, bowl:0.86, sqbowl:0.9, other:1};
+function deco(k, x, y, w, h) {
+  switch (k) {
+    case 'ribs': { let s=''; for (let i=1;i<9;i++){const xx=x+w*i/9; s+=`<path d="M${xx} ${y+4}V${y+h-8}" stroke="#0000001a" stroke-width="3"/>`;} return s; }
+    case 'laurel': { let s=''; for (let i=0;i<7;i++){const xx=x+10+(w-20)*i/6; s+=`<ellipse cx="${xx}" cy="${y+h*.35}" rx="6" ry="3" transform="rotate(${i%2?30:-30} ${xx} ${y+h*.35})" fill="#00000018"/>`;} return s; }
+    case 'gold': return `<path d="M${x} ${y+5}H${x+w}" stroke="#c9a13b" stroke-width="4"/>` + [1,2,3,4,5].map(i=>`<path d="M${x+w*i/6} ${y+8}q6 ${h*.4} 0 ${h*.8}" stroke="#00000012" stroke-width="3" fill="none"/>`).join('');
+    case 'flowers': return [[.3,.45],[.62,.38],[.5,.66]].map(([a,b])=>{const cx=x+w*a, cy=y+h*b; return `<circle cx="${cx}" cy="${cy}" r="7" fill="#d8334a"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#f6c94a"/><ellipse cx="${cx+9}" cy="${cy+6}" rx="6" ry="3" fill="#4f9a55"/>`;}).join('');
+    case 'cartoon': { const cx=x+w*.5, cy=y+h*.5; return `<path d="M${cx-22} ${cy+20}v-22l22-16 22 16v22z" fill="#d8334a" stroke="#222" stroke-width="2.5"/><path d="M${cx-8} ${cy+20}v-12h16v12" fill="#222"/><path d="M${cx-26} ${cy+26}h52" stroke="#222" stroke-width="2.5"/><path d="M${cx-24} ${cy-30}h48" stroke="#222" stroke-width="2" stroke-dasharray="6 4"/>`; }
+    case 'bands': return [.25,.42].map(f=>`<path d="M${x+2} ${y+h*f}H${x+w-2}" stroke="#00000016" stroke-width="5"/>`).join('');
+    case 'beads': { let s=''; for (let i=0;i<10;i++) s+=`<circle cx="${x+8+(w-16)*i/9}" cy="${y+10}" r="2.6" fill="#00000018"/>`; return s; }
+    default: return '';
+  }
+}
+function drawing(it) {
+  const p = PAL[it.color] || PAL.Other, sh = it.shape || 'other', ar = ASPECT[sh] || 1, W = 200, H = Math.round(W * ar), k = it.deco;
+  const id = 'g' + Math.random().toString(36).slice(2, 8);
+  const lustre = it.color === 'Peach Lustre';
+  const body = lustre ? `url(#${id}l)` : p.b;
+  const floorY = H * 0.72;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(it.name)}"><defs>
+    <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg[0]}"/><stop offset="1" stop-color="${p.bg[1]}"/></linearGradient>
+    <linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d7b6"/><stop offset=".5" stop-color="#eab087"/><stop offset="1" stop-color="#f3caa6"/></linearGradient>
+    <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#${id}w)"/><rect y="${floorY}" width="${W}" height="${H-floorY}" fill="${p.bg[1]}"/><rect y="${floorY}" width="${W}" height="2" fill="#ffffff55"/>`;
+  if (sh === 'mug') {
+    const x = 46, y = H*0.24, w = 92, h = H*0.5, c = it.handle === 'C';
+    s += `<ellipse cx="${x+w/2+8}" cy="${y+h+2}" rx="${w*.62}" ry="8" fill="#00000022"/>`;
+    s += c ? `<path d="M${x+w-4} ${y+h*.25}c34 0 34 ${h*.5} 0 ${h*.5}" fill="none" stroke="${p.d}" stroke-width="15" stroke-linecap="round"/>`
+           : `<path d="M${x+w-4} ${y+h*.2}h16a10 10 0 0110 10v${h*.3}a10 10 0 01-10 10h-16" fill="none" stroke="${p.d}" stroke-width="12" stroke-linejoin="round"/>`;
+    s += `<path d="M${x} ${y}h${w}l${c?-3:-5} ${h-8}q-1 8-9 8h${-(w-2*(c?3:5)-18)}q-8 0-9-8z" fill="${body}"/>`;
+    s += `<path d="M${x+w-22} ${y}h22l${c?-3:-5} ${h-8}q-1 8-9 8h-9z" fill="#00000010"/>`;
+    s += deco(k, x+6, y+6, w-14, h-10);
+    s += `<rect x="${x+14}" y="${y+8}" width="9" height="${h-26}" rx="4" fill="url(#${id}h)"/>`;
+    s += `<ellipse cx="${x+w/2}" cy="${y}" rx="${w/2}" ry="7" fill="${p.l}"/><ellipse cx="${x+w/2}" cy="${y+1}" rx="${w/2-6}" ry="4.5" fill="${p.d}"/>`;
+  } else if (sh === 'cup') {
+    const sy = H*0.74;
+    s += `<ellipse cx="100" cy="${sy+6}" rx="86" ry="17" fill="#00000020"/><ellipse cx="100" cy="${sy}" rx="84" ry="18" fill="${body}"/><ellipse cx="100" cy="${sy-2}" rx="62" ry="11" fill="${p.d}" opacity=".45"/>`;
+    if (k === 'gold') s += `<ellipse cx="100" cy="${sy}" rx="81" ry="16" fill="none" stroke="#c9a13b" stroke-width="2.5"/>`;
+    if (k === 'ribs') s += `<ellipse cx="100" cy="${sy}" rx="74" ry="14" fill="none" stroke="#00000018" stroke-width="7" stroke-dasharray="3 5"/>`;
+    const x = 58, y = H*0.34, w = 84, h = sy - y - 4;
+    s += `<path d="M${x+w-6} ${y+h*.2}c30 0 30 ${h*.55} -4 ${h*.6}" fill="none" stroke="${p.d}" stroke-width="10" stroke-linecap="round"/>`;
+    s += `<path d="M${x} ${y}h${w}c0 ${h*.7}-14 ${h}-30 ${h}h-24c-16 0-30-${h*.3}-30-${h}z" fill="${body}"/>`;
+    s += deco(k === 'gold' ? 'gold' : k, x+8, y+4, w-16, h-6);
+    s += `<rect x="${x+12}" y="${y+6}" width="7" height="${h*.55}" rx="3" fill="url(#${id}h)"/>`;
+    s += `<ellipse cx="100" cy="${y}" rx="${w/2}" ry="7" fill="${p.l}"/><ellipse cx="100" cy="${y+1}" rx="${w/2-5}" ry="4.5" fill="${p.d}"/>`;
+  } else if (sh === 'plate') {
+    s += `<ellipse cx="104" cy="${H*0.56}" rx="88" ry="62" fill="#00000020"/><ellipse cx="100" cy="${H*0.5}" rx="88" ry="62" fill="${body}"/><ellipse cx="100" cy="${H*0.5}" rx="58" ry="40" fill="${p.d}" opacity=".35"/><ellipse cx="100" cy="${H*0.49}" rx="54" ry="37" fill="${p.l}" opacity=".5"/>`;
+    if (k === 'ribs') { let r=''; for (let i=0;i<36;i++){const a=i/36*Math.PI*2; r+=`<path d="M${100+64*Math.cos(a)} ${H*.5+44*Math.sin(a)}L${100+84*Math.cos(a)} ${H*.5+58*Math.sin(a)}" stroke="#00000020" stroke-width="2.5"/>`;} s += r; }
+    s += `<path d="M40 ${H*.36}q30-22 70-24" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  } else if (sh === 'bowl' || sh === 'sqbowl') {
+    const y = H*0.36, h = H*0.38;
+    s += `<ellipse cx="106" cy="${y+h+4}" rx="64" ry="10" fill="#00000022"/>`;
+    s += sh === 'sqbowl' ? `<path d="M30 ${y}h140l-14 ${h}h-112z" fill="${body}"/><path d="M30 ${y}h140l-6 10h-128z" fill="${p.l}"/>`
+       : `<path d="M22 ${y}h156c-6 ${h*.8}-34 ${h}-60 ${h}h-36c-26 0-54-${h*.2}-60-${h}z" fill="${body}"/><ellipse cx="100" cy="${y}" rx="78" ry="12" fill="${p.l}"/><ellipse cx="100" cy="${y+2}" rx="70" ry="8" fill="${p.d}"/>`;
+    s += deco(k, 34, y+10, 132, h-14);
+    s += `<path d="M40 ${y+12}q6 ${h*.5} 26 ${h*.75}" stroke="#fff" stroke-opacity=".5" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  } else {
+    s += `<rect x="50" y="${H*.25}" width="100" height="${H*.48}" rx="16" fill="${body}"/>`;
+  }
+  return s + '</svg>';
+}
+// If a photo fails to load, fall back to the drawing so the tile never shows a broken image.
+document.addEventListener('error', e => {
+  const im = e.target;
+  if (im && im.tagName === 'IMG' && im.dataset.pid && items[im.dataset.pid]) { const t = document.createElement('div'); t.innerHTML = drawing(items[im.dataset.pid]); im.replaceWith(t.firstElementChild || t); }
+}, true);
+function picHTML(id, it) {
+  if (it.photo && /^[\w-]+$/.test(it.photo)) return `<img data-ph="${esc(it.photo)}" alt="${esc(it.name)}" data-pid="${esc(id)}" style="aspect-ratio:${+it.photoAr > 0 ? 1 / +it.photoAr : 1}" loading="lazy">`;
+  return drawing(it);
+}
+
+/* ---------- state ---------- */
+let items = {}, prices = {}, hist = {}, hearts = {}, status = null;
+let view = {tab: 'Mug', filter: [], q: ''}, menuId = null, editing = null, undoFn = null, tt;
+const isOn = it => it.active !== false;
+// Market value = average (mean) of all current per-piece asking prices, every retailer counted.
+const value = id => {
+  const pr = prices[id]; if (!pr) return null;
+  const ps = (pr.listings || []).map(l => +l.price).filter(n => isFinite(n) && n > 0);
+  if (ps.length) return ps.reduce((a, b) => a + b, 0) / ps.length;
+  return pr.avg ?? pr.median ?? pr.low ?? null;
+};
+const cats = it => [it.type, it.color].filter(Boolean);
+// Filter groups: pick any number. Within a group a style needs to match one pick; across groups it must match each group.
+const byName = re => it => re.test(it.name || '');
+const FGROUPS = {
+  Type: {'Mug': it => it.type === 'Mug', 'Cup & Saucer': it => it.type === 'Cup & Saucer', 'Plate': it => it.type === 'Plate' && !/platter/i.test(it.name || ''), 'Bowl': it => it.type === 'Bowl',
+    'Casserole': byName(/casserole/i), 'Platter': byName(/platter/i), 'Sugar & Creamer': byName(/sugar|creamer/i), 'Salt & Pepper': byName(/salt|pepper|shaker/i), 'Grease Jar': byName(/grease/i)},
+  Colour: Object.fromEntries(COLORS.filter(c => c !== 'Other').map(c => [c, c === 'Pink' ? (it => it.color === 'Pink' || /\bpink\b|rosalite/i.test(it.name || '')) : (it => it.color === c)])),
+  Style: {'Swirl': byName(/swirl/i), '1700 Line': byName(/1700/), 'Fish Scale': byName(/fish ?scale/i), 'Charm': byName(/\bcharm\b/i), 'Jane Ray': byName(/jane ?ray/i), 'Bubble': byName(/bubble/i),
+    'Laurel': byName(/laurel/i), 'Restaurant Ware': byName(/restaurant/i), 'Alice': byName(/\balice\b/i), 'Shell': it => /\bshell\b/i.test(it.name || '') && !['Advertising', 'Character'].includes(it.color),
+    'Sheaves of Wheat': byName(/sheaves/i), 'Three Bands': byName(/three ?band|3 ?band/i), 'Philbe': byName(/philbe/i), 'Lace Edge': byName(/lace ?edge/i)}
+};
+const F = () => Array.isArray(view.filter) ? view.filter : view.filter ? [view.filter] : [];
+function matchF(id) {
+  const fs = F(), it = items[id];
+  if (fs.includes('hearts') && !hearts[id]) return false;
+  return Object.keys(FGROUPS).every(g => { const picks = fs.filter(k => k.startsWith(g + ':')).map(k => k.slice(g.length + 1)); return !picks.length || picks.some(v => FGROUPS[g][v] && FGROUPS[g][v](it)); });
+}
+function filterLabel() {
+  const fs = F(); if (!fs.length) return 'Filter';
+  if (fs.length > 1) return 'Filter · ' + fs.length;
+  return fs[0] === 'hearts' ? '❤ Saved' : fs[0] === 'all' ? 'All styles' : fs[0].slice(fs[0].indexOf(':') + 1);
+}
+
+function visibleIds() {
+  let ids = Object.keys(items).filter(id => isOn(items[id]));
+  const f = view.filter;
+  const words = (view.q || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
+  if (words.length) {
+    ids = ids.filter(id => { const it = items[id], hay = [it.name, it.type, it.color, it.notes, it.source].join(' ').toLowerCase().replace(/-/g, ' ') + ' ' + [it.name, it.color].join(' ').toLowerCase(); return words.every(w => hay.includes(w.replace(/-/g, ' ')) || hay.includes(w)); });
+    if (F().length) ids = ids.filter(matchF);
+  } else if (F().length) ids = ids.filter(matchF);
+  else ids = ids.filter(id => cats(items[id]).includes(view.tab));
+  return ids.sort((a, b) => (value(b) ?? -1) - (value(a) ?? -1) || items[a].name.localeCompare(items[b].name));
+}
+
+function renderTabs() {
+  $('tabs').innerHTML = TABS.map(t => `<button role="tab" aria-selected="${!F().length && !view.q && view.tab === t}" data-tab="${esc(t)}">${esc(t)}</button>`).join('');
+  const lbl = filterLabel();
+  $('filterLbl').textContent = lbl;
+  $('clear').innerHTML = F().length || view.q ? '<button type="button" id="clrBtn">Back to tabs</button>' : '';
+  $('qClear').style.display = view.q ? 'grid' : 'none';
+  if (document.activeElement !== $('q') && $('q').value !== (view.q || '')) $('q').value = view.q || '';
+}
+
+function render() {
+  renderTabs();
+  const ids = visibleIds();
+  const g = $('grid');
+  if (!ids.length) {
+    g.innerHTML = `<div class="empty">${view.q ? 'No styles match “' + esc(view.q) + '”.' : F().length === 1 && F()[0] === 'hearts' ? 'Tap ••• on any style and choose ❤ to save it here.' : Object.keys(items).length ? (F().length ? 'No styles match all of these choices. Tap Filter to change them.' : 'No styles here yet. Tap + to add one.') : 'No styles yet. Tap + to add one.'}</div>`;
+  } else {
+    const n = +getComputedStyle(g).getPropertyValue('--cols') || 2;
+    const cols = Array.from({length: n}, () => ({h: 0, html: ''}));
+    ids.forEach(id => {
+      const it = items[id], c = cols.reduce((m, x) => x.h < m.h - 0.01 ? x : m, cols[0]);
+      c.h += (it.photo && +it.photoAr > 0 ? +it.photoAr : (ASPECT[it.shape] || 1)) + 0.28;
+      c.html += `<article class="pin" data-id="${esc(id)}">
+        <button class="pic" data-act="open" aria-label="${esc(it.name)}, ${esc(money(value(id)))}">${picHTML(id, it)}</button>
+        ${hearts[id] ? `<span class="heart" aria-label="Saved">${HEART(true)}</span>` : ''}
+        <div class="cap"><div><div class="val">${value(id) != null ? money(value(id)) : 'No price yet'}</div><div class="nm">${esc(it.name)}</div></div>
+        <button class="more" data-act="menu" aria-label="Options for ${esc(it.name)}">${DOTS}</button></div></article>`;
+    });
+    g.innerHTML = cols.map(c => `<div class="col">${c.html}</div>`).join('');
+    hydrate(g);
+  }
+  const last = status?.lastRun;
+  if (view.q) { $('status').textContent = ids.length + (ids.length === 1 ? ' style matches' : ' styles match') + ' “' + view.q + '”' + (F().length ? ' in your filter' : ' across all tabs'); return; }
+  if (F().length && !F().includes('all')) { $('status').textContent = ids.length + (ids.length === 1 ? ' style' : ' styles') + ' in your filter'; return; }
+  $('status').textContent = (last ? 'Average asking price per piece (HKD) · updated ' + ago(last) : 'Waiting for the first price check') + (status?.note ? ' · ' + status.note : '');
+}
+let lastCols = 0;
+const ro = new ResizeObserver(() => { const n = +getComputedStyle($('grid')).getPropertyValue('--cols') || 2; if (n !== lastCols) { lastCols = n; render(); } });
+ro.observe($('grid'));
+
+function ago(iso) {
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const h = (Date.now() - d) / 36e5;
+  if (h < 1) return 'just now'; if (h < 24) return Math.round(h) + 'h ago';
+  const days = Math.round(h / 24); return days === 1 ? 'yesterday' : days + ' days ago';
+}
+
+/* ---------- sheets ---------- */
+function openSheet(s) { document.querySelectorAll('.sheet.on').forEach(x => x.classList.remove('on')); $(s).classList.add('on'); $('scrim').classList.add('on'); }
+function closeSheets() { document.querySelectorAll('.sheet.on').forEach(x => x.classList.remove('on')); $('scrim').classList.remove('on'); }
+$('scrim').addEventListener('click', closeSheets);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
+
+function toast(msg, undo) {
+  $('tmsg').textContent = msg; undoFn = undo || null; $('tundo').style.display = undo ? '' : 'none';
+  $('toast').style.display = 'flex'; clearTimeout(tt); tt = setTimeout(() => { $('toast').style.display = 'none'; undoFn = null; }, 5000);
+}
+$('tundo').addEventListener('click', () => { const f = undoFn; $('toast').style.display = 'none'; undoFn = null; f && f(); });
+
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; view = {tab: b.dataset.tab, filter: [], q: ''}; $('q').value = ''; render(); scrollTo({top: 0}); });
+$('sub').addEventListener('click', e => { if (e.target.id === 'clrBtn') { view.filter = []; view.q = ''; $('q').value = ''; render(); } });
+let qT;
+$('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { view.q = $('q').value.trim(); render(); scrollTo({top: 0}); }, 120); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); } if (e.key === 'Escape' && $('q').value) { e.stopPropagation(); $('q').value = ''; view.q = ''; render(); } });
+$('qClear').addEventListener('click', () => { $('q').value = ''; view.q = ''; render(); $('q').focus(); });
+
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.pin').dataset.id;
+  if (b.dataset.act === 'menu') openMenu(id); else openDetail(id);
+});
+
+function openMenu(id) {
+  menuId = id; $('mTitle').textContent = items[id].name;
+  $('mHeart').innerHTML = HEART(hearts[id]) + (hearts[id] ? 'Remove ❤' : '❤ Save this style');
+  openSheet('menuSheet');
+}
+$('mHeart').addEventListener('click', () => { toggleHeart(menuId); closeSheets(); });
+$('mShare').addEventListener('click', () => { share(menuId); closeSheets(); });
+$('mOpen').addEventListener('click', () => openDetail(menuId));
+
+function toggleHeart(id) {
+  const on = !hearts[id];
+  if (on) hearts[id] = true; else delete hearts[id];
+  try { localStorage.setItem('fk-hearts', JSON.stringify(hearts)); } catch (e) {}
+  render(); toast(on ? 'Saved to ❤ on this phone' : 'Removed from ❤');
+}
+
+async function share(id) {
+  const it = items[id], pr = prices[id];
+  const best = (pr?.listings || []).slice().sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9))[0];
+  const text = `Fire-King ${it.name}: market value ${money(value(id))} per ${it.type === 'Cup & Saucer' ? 'set' : 'piece'}` + (best ? `\nLowest: ${money(best.price)} at ${best.retailer}\n${safeUrl(best.url)}` : '');
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message to share.'); }
+  catch (err) { toast('Copy did not work on this device.'); }
+}
+
+function spark(id) {
+  const pts = (hist[id]?.points || []).filter(p => typeof (p.avg ?? p.median ?? p.low) === 'number').slice(-90);
+  if (pts.length < 2) return '<p class="sm">The price history line starts after the second daily check.</p>';
+  const W = 320, H = 56, vals = pts.map(p => p.avg ?? p.median ?? p.low), mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
+  const xy = vals.map((v, i) => [(i / (vals.length - 1)) * (W - 10) + 5, H - 8 - ((v - mn) / r) * (H - 16)]);
+  const l = xy[xy.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('')}" fill="none" stroke="var(--jade)" stroke-width="2.5" vector-effect="non-scaling-stroke"/><circle cx="${l[0]}" cy="${l[1]}" r="4" fill="var(--red)"/></svg><p class="sm">Market value over the last ${pts.length} checks: ${money(mn)} to ${money(mx)}</p>`;
+}
+
+function openDetail(id) {
+  const it = items[id], pr = prices[id];
+  const ls = (pr?.listings || []).slice().sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
+  $('dBody').innerHTML = `<div id="dPic">${picHTML(id, it)}</div>
+    <div class="dh"><div><h3>${esc(it.name)}</h3><div class="sm">${esc(cats(it).join(' · '))}</div></div><div><div class="big">${money(value(id))}</div><div class="sm" style="text-align:right">market value</div></div></div>
+    <div class="stats"><div><span class="sm">Lowest</span><b>${money(pr?.low)}</b></div><div><span class="sm">Listings</span><b>${esc(pr?.count ?? ls.length)}</b></div><div><span class="sm">Checked</span><b>${pr?.updatedAt ? esc(ago(pr.updatedAt)) : '—'}</b></div></div>
+    ${spark(id)}
+    ${ls.map(l => { const u = safeUrl(l.url); return `<div class="ls"><div>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.title || it.name)}</a>` : esc(l.title)}<div class="sm">${esc(l.retailer)}${l.condition ? ' · ' + esc(l.condition) : ''}</div></div><div class="p">${money(l.price)}</div></div>`; }).join('') || '<p class="sm">No listings yet.</p>'}
+    ${it.notes ? `<p class="sm">${esc(it.notes)}</p>` : ''}
+    <div class="row"><button class="btn" id="dHeart">${hearts[id] ? 'Remove ❤' : '❤ Save'}</button><button class="btn" id="dShare">Share</button></div>`;
+  $('dHeart').onclick = () => { toggleHeart(id); closeSheets(); };
+  $('dShare').onclick = () => share(id);
+  hydrate($('dBody'));
+  openSheet('detailSheet');
+}
+
+/* filter dropdown */
+function renderFilter() {
+  const fs = F(), o = (v, l) => `<button class="opt" type="button" data-f="${esc(v)}" aria-pressed="${fs.includes(v)}">${esc(l)}</button>`;
+  $('fBody').innerHTML = `<p class="sm" style="text-align:center;margin:-4px 0 6px">Pick as many as you like. A style shows if it matches one pick in each group you use.</p>
+    <div>${o('all', 'All styles')}${o('hearts', '❤ Saved')}</div>` +
+    Object.keys(FGROUPS).map(g => `<div class="grp">${esc(g === 'Style' ? 'Styles' : g)}</div><div>${Object.keys(FGROUPS[g]).map(v => o(g + ':' + v, v)).join('')}</div>`).join('');
+  $('fClear').style.display = fs.length ? '' : 'none';
+}
+$('filterBtn').addEventListener('click', () => { renderFilter(); openSheet('filterSheet'); });
+$('fBody').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const k = b.dataset.f; let fs = F().slice();
+  if (fs.includes(k)) fs = fs.filter(x => x !== k); else if (k === 'all') fs = ['all']; else fs = fs.filter(x => x !== 'all').concat(k);
+  view.filter = fs; renderFilter(); render(); });
+$('fClear').addEventListener('click', () => { view.filter = []; renderFilter(); render(); });
+$('fDone').addEventListener('click', closeSheets);
+
+
+
+
+
+
+/* ---------- unlock, decrypt, photos ---------- */
+// Everything on this site except this page's code is encrypted with one random key (AES-GCM).
+// key.json holds that key wrapped with the family password (PBKDF2-SHA256).
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ub64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
+const V = () => '?v=' + Date.now().toString(36);
+let KEY = null;
+async function dec(buf) { const u = new Uint8Array(buf); return crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, KEY, u.slice(12)); }
+async function importRaw(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
+async function unwrap(pw) {
+  const k = await (await fetch('key.json' + V(), {cache: 'no-store'})).json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  const kek = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(k.salt), iterations: k.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  return crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(k.iv)}, kek, b64(k.wrapped));
+}
+async function loadData() {
+  const buf = await (await fetch('data.bin' + V(), {cache: 'no-store'})).arrayBuffer();
+  const plain = await dec(buf);
+  const txt = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const d = JSON.parse(txt);
+  Object.assign(items, d.items); Object.assign(prices, d.prices); Object.assign(hist, d.history);
+  status = d.status || null; if (+status?.hkdPerUsd > 5 && +status.hkdPerUsd < 10) HKD = +status.hkdPerUsd;
+}
+const photoUrls = {}, photoJobs = {};
+function photoUrl(ph) {
+  return photoJobs[ph] ??= (async () => {
+    const r = await fetch('p/' + ph + '.bin'); if (!r.ok) throw new Error('missing');
+    const plain = await dec(await r.arrayBuffer());
+    return photoUrls[ph] = URL.createObjectURL(new Blob([plain], {type: 'image/jpeg'}));
+  })();
+}
+function show(im) {
+  const ph = im.dataset.ph;
+  photoUrl(ph).then(u => { if (im.isConnected) im.src = u; }).catch(() => im.dispatchEvent(new Event('error')));
+}
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }), {rootMargin: '800px 0px'});
+function hydrate(root) {
+  root.querySelectorAll('img[data-ph]:not([src])').forEach(im => photoUrls[im.dataset.ph] ? (im.src = photoUrls[im.dataset.ph]) : io.observe(im));
+}
+try { Object.assign(hearts, JSON.parse(localStorage.getItem('fk-hearts') || '{}')); } catch (e) {}
+async function start(raw) {
+  KEY = await importRaw(raw);
+  await loadData();
+  $('lock').remove(); render();
+}
+$('lockForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('unlockBtn'); btn.disabled = true; $('lockErr').textContent = ''; btn.textContent = 'Opening…';
+  let raw;
+  try { raw = await unwrap($('pw').value); }
+  catch (err) { $('lockErr').textContent = 'That password did not work. Try again.'; btn.disabled = false; btn.textContent = 'Open'; return; }
+  try {
+    if ($('remember').checked) localStorage.setItem('fk-key', ub64(raw)); else localStorage.removeItem('fk-key');
+    await start(raw);
+  } catch (err) { $('lockErr').textContent = 'Could not load the prices. Check your connection.'; btn.disabled = false; btn.textContent = 'Open'; }
+});
+(async () => {
+  const saved = localStorage.getItem('fk-key');
+  if (saved) { try { await start(b64(saved)); return; } catch (e) { localStorage.removeItem('fk-key'); } }
+  $('pw').focus();
+})();
+}
+</script>
+</body>
+</html>

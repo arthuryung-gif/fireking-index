@@ -145,97 +145,28 @@ const COLORS = ['Jade-ite', 'Milk-White', 'Peach Lustre', 'Turquoise Blue', 'Ivo
 const HEART = f => `<svg viewBox="0 0 24 24" fill="${f ? '#e60023' : 'none'}" stroke="${f ? '#e60023' : 'currentColor'}" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>`;
 const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 
-/* ---------- drawings ---------- */
-const PAL = {
-  'Jade-ite':      {b:'#9fd4aa', d:'#6fb782', l:'#d2efd7', bg:['#f3ece0','#e4d9c6']},
-  'Milk-White':    {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#cfe0e6','#b7cdd5']},
-  'Ivory':         {b:'#f2e8cc', d:'#d8c9a0', l:'#fbf6e6', bg:['#d8dccf','#c3c9b8']},
-  'Peach Lustre':  {b:'#f0be93', d:'#cf8f62', l:'#fbe0c6', bg:['#e6e8ef','#cfd2de']},
-  'Turquoise Blue':{b:'#8fd2cf', d:'#5cb3b0', l:'#c6ebe8', bg:['#f4e6dc','#e7d2c3']},
-  'Sapphire Blue': {b:'#c9dcf0', d:'#8eaed3', l:'#eef4fb', bg:['#efe9df','#ddd4c6']},
-  'Azurite':       {b:'#c7d9ec', d:'#94b2d4', l:'#e8f0f8', bg:['#efe6dc','#ddd0c2']},
-  'Advertising':   {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#e9e3d6','#d8cfbf']},
-  'Character':     {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#e3e9e6','#cfd9d4']},
-  'Print':         {b:'#f7f6f1', d:'#d9d6cb', l:'#ffffff', bg:['#efe3e3','#dccbcb']},
-  'Colour':        {b:'#e8a85a', d:'#c27f35', l:'#f6d3a6', bg:['#e3e6ec','#cdd2dc']},
-  'Clear':         {b:'#eef4f6', d:'#c5d3d8', l:'#ffffff', bg:['#e9e3d6','#d8cfbf']},
-  'Other':         {b:'#e9e3d6', d:'#c8bfae', l:'#f8f4ea', bg:['#dfe7e2','#c9d6cf']}
-};
+/* ---------- photos ---------- */
 const ASPECT = {mug:1.22, cup:0.9, plate:1, bowl:0.86, sqbowl:0.9, other:1};
-function deco(k, x, y, w, h) {
-  switch (k) {
-    case 'ribs': { let s=''; for (let i=1;i<9;i++){const xx=x+w*i/9; s+=`<path d="M${xx} ${y+4}V${y+h-8}" stroke="#0000001a" stroke-width="3"/>`;} return s; }
-    case 'laurel': { let s=''; for (let i=0;i<7;i++){const xx=x+10+(w-20)*i/6; s+=`<ellipse cx="${xx}" cy="${y+h*.35}" rx="6" ry="3" transform="rotate(${i%2?30:-30} ${xx} ${y+h*.35})" fill="#00000018"/>`;} return s; }
-    case 'gold': return `<path d="M${x} ${y+5}H${x+w}" stroke="#c9a13b" stroke-width="4"/>` + [1,2,3,4,5].map(i=>`<path d="M${x+w*i/6} ${y+8}q6 ${h*.4} 0 ${h*.8}" stroke="#00000012" stroke-width="3" fill="none"/>`).join('');
-    case 'flowers': return [[.3,.45],[.62,.38],[.5,.66]].map(([a,b])=>{const cx=x+w*a, cy=y+h*b; return `<circle cx="${cx}" cy="${cy}" r="7" fill="#d8334a"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#f6c94a"/><ellipse cx="${cx+9}" cy="${cy+6}" rx="6" ry="3" fill="#4f9a55"/>`;}).join('');
-    case 'cartoon': { const cx=x+w*.5, cy=y+h*.5; return `<path d="M${cx-22} ${cy+20}v-22l22-16 22 16v22z" fill="#d8334a" stroke="#222" stroke-width="2.5"/><path d="M${cx-8} ${cy+20}v-12h16v12" fill="#222"/><path d="M${cx-26} ${cy+26}h52" stroke="#222" stroke-width="2.5"/><path d="M${cx-24} ${cy-30}h48" stroke="#222" stroke-width="2" stroke-dasharray="6 4"/>`; }
-    case 'bands': return [.25,.42].map(f=>`<path d="M${x+2} ${y+h*f}H${x+w-2}" stroke="#00000016" stroke-width="5"/>`).join('');
-    case 'beads': { let s=''; for (let i=0;i<10;i++) s+=`<circle cx="${x+8+(w-16)*i/9}" cy="${y+10}" r="2.6" fill="#00000018"/>`; return s; }
-    default: return '';
-  }
+// Real photos only (Arthur, 2027-01-01): never draw the piece. A style without a photo gets a plain tile with words.
+function noPhoto(it, msg) {
+  const H = Math.round(200 * (+it.photoAr > 0 ? +it.photoAr : ASPECT[it.shape] || 1));
+  return `<svg viewBox="0 0 200 ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(it.name)}, ${esc(msg)}"><rect width="200" height="${H}" fill="currentColor" opacity=".07"/><text x="100" y="${H / 2 + 5}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".65">${esc(msg)}</text></svg>`;
 }
-function drawing(it) {
-  const p = PAL[it.color] || PAL.Other, sh = it.shape || 'other', ar = ASPECT[sh] || 1, W = 200, H = Math.round(W * ar), k = it.deco;
-  const id = 'g' + Math.random().toString(36).slice(2, 8);
-  const lustre = it.color === 'Peach Lustre';
-  const body = lustre ? `url(#${id}l)` : p.b;
-  const floorY = H * 0.72;
-  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(it.name)}"><defs>
-    <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg[0]}"/><stop offset="1" stop-color="${p.bg[1]}"/></linearGradient>
-    <linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d7b6"/><stop offset=".5" stop-color="#eab087"/><stop offset="1" stop-color="#f3caa6"/></linearGradient>
-    <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#${id}w)"/><rect y="${floorY}" width="${W}" height="${H-floorY}" fill="${p.bg[1]}"/><rect y="${floorY}" width="${W}" height="2" fill="#ffffff55"/>`;
-  if (sh === 'mug') {
-    const x = 46, y = H*0.24, w = 92, h = H*0.5, c = it.handle === 'C';
-    s += `<ellipse cx="${x+w/2+8}" cy="${y+h+2}" rx="${w*.62}" ry="8" fill="#00000022"/>`;
-    s += c ? `<path d="M${x+w-4} ${y+h*.25}c34 0 34 ${h*.5} 0 ${h*.5}" fill="none" stroke="${p.d}" stroke-width="15" stroke-linecap="round"/>`
-           : `<path d="M${x+w-4} ${y+h*.2}h16a10 10 0 0110 10v${h*.3}a10 10 0 01-10 10h-16" fill="none" stroke="${p.d}" stroke-width="12" stroke-linejoin="round"/>`;
-    s += `<path d="M${x} ${y}h${w}l${c?-3:-5} ${h-8}q-1 8-9 8h${-(w-2*(c?3:5)-18)}q-8 0-9-8z" fill="${body}"/>`;
-    s += `<path d="M${x+w-22} ${y}h22l${c?-3:-5} ${h-8}q-1 8-9 8h-9z" fill="#00000010"/>`;
-    s += deco(k, x+6, y+6, w-14, h-10);
-    s += `<rect x="${x+14}" y="${y+8}" width="9" height="${h-26}" rx="4" fill="url(#${id}h)"/>`;
-    s += `<ellipse cx="${x+w/2}" cy="${y}" rx="${w/2}" ry="7" fill="${p.l}"/><ellipse cx="${x+w/2}" cy="${y+1}" rx="${w/2-6}" ry="4.5" fill="${p.d}"/>`;
-  } else if (sh === 'cup') {
-    const sy = H*0.74;
-    s += `<ellipse cx="100" cy="${sy+6}" rx="86" ry="17" fill="#00000020"/><ellipse cx="100" cy="${sy}" rx="84" ry="18" fill="${body}"/><ellipse cx="100" cy="${sy-2}" rx="62" ry="11" fill="${p.d}" opacity=".45"/>`;
-    if (k === 'gold') s += `<ellipse cx="100" cy="${sy}" rx="81" ry="16" fill="none" stroke="#c9a13b" stroke-width="2.5"/>`;
-    if (k === 'ribs') s += `<ellipse cx="100" cy="${sy}" rx="74" ry="14" fill="none" stroke="#00000018" stroke-width="7" stroke-dasharray="3 5"/>`;
-    const x = 58, y = H*0.34, w = 84, h = sy - y - 4;
-    s += `<path d="M${x+w-6} ${y+h*.2}c30 0 30 ${h*.55} -4 ${h*.6}" fill="none" stroke="${p.d}" stroke-width="10" stroke-linecap="round"/>`;
-    s += `<path d="M${x} ${y}h${w}c0 ${h*.7}-14 ${h}-30 ${h}h-24c-16 0-30-${h*.3}-30-${h}z" fill="${body}"/>`;
-    s += deco(k === 'gold' ? 'gold' : k, x+8, y+4, w-16, h-6);
-    s += `<rect x="${x+12}" y="${y+6}" width="7" height="${h*.55}" rx="3" fill="url(#${id}h)"/>`;
-    s += `<ellipse cx="100" cy="${y}" rx="${w/2}" ry="7" fill="${p.l}"/><ellipse cx="100" cy="${y+1}" rx="${w/2-5}" ry="4.5" fill="${p.d}"/>`;
-  } else if (sh === 'plate') {
-    s += `<ellipse cx="104" cy="${H*0.56}" rx="88" ry="62" fill="#00000020"/><ellipse cx="100" cy="${H*0.5}" rx="88" ry="62" fill="${body}"/><ellipse cx="100" cy="${H*0.5}" rx="58" ry="40" fill="${p.d}" opacity=".35"/><ellipse cx="100" cy="${H*0.49}" rx="54" ry="37" fill="${p.l}" opacity=".5"/>`;
-    if (k === 'ribs') { let r=''; for (let i=0;i<36;i++){const a=i/36*Math.PI*2; r+=`<path d="M${100+64*Math.cos(a)} ${H*.5+44*Math.sin(a)}L${100+84*Math.cos(a)} ${H*.5+58*Math.sin(a)}" stroke="#00000020" stroke-width="2.5"/>`;} s += r; }
-    s += `<path d="M40 ${H*.36}q30-22 70-24" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  } else if (sh === 'bowl' || sh === 'sqbowl') {
-    const y = H*0.36, h = H*0.38;
-    s += `<ellipse cx="106" cy="${y+h+4}" rx="64" ry="10" fill="#00000022"/>`;
-    s += sh === 'sqbowl' ? `<path d="M30 ${y}h140l-14 ${h}h-112z" fill="${body}"/><path d="M30 ${y}h140l-6 10h-128z" fill="${p.l}"/>`
-       : `<path d="M22 ${y}h156c-6 ${h*.8}-34 ${h}-60 ${h}h-36c-26 0-54-${h*.2}-60-${h}z" fill="${body}"/><ellipse cx="100" cy="${y}" rx="78" ry="12" fill="${p.l}"/><ellipse cx="100" cy="${y+2}" rx="70" ry="8" fill="${p.d}"/>`;
-    s += deco(k, 34, y+10, 132, h-14);
-    s += `<path d="M40 ${y+12}q6 ${h*.5} 26 ${h*.75}" stroke="#fff" stroke-opacity=".5" stroke-width="6" fill="none" stroke-linecap="round"/>`;
-  } else {
-    s += `<rect x="50" y="${H*.25}" width="100" height="${H*.48}" rx="16" fill="${body}"/>`;
-  }
-  return s + '</svg>';
-}
-// If a photo fails to load, fall back to the drawing so the tile never shows a broken image.
+// If a photo fails to load, show a plain tile so there is never a broken image.
 document.addEventListener('error', e => {
   const im = e.target;
-  if (im && im.tagName === 'IMG' && im.dataset.pid && items[im.dataset.pid]) { const t = document.createElement('div'); t.innerHTML = drawing(items[im.dataset.pid]); im.replaceWith(t.firstElementChild || t); }
+  if (im && im.tagName === 'IMG' && im.dataset.pid && items[im.dataset.pid]) { const t = document.createElement('div'); t.innerHTML = noPhoto(items[im.dataset.pid], 'Photo not loading'); im.replaceWith(t.firstElementChild || t); }
 }, true);
 function picHTML(id, it) {
   if (it.photo && /^[\w-]+$/.test(it.photo)) return `<img data-ph="${esc(it.photo)}" alt="${esc(it.name)}" data-pid="${esc(id)}" style="aspect-ratio:${+it.photoAr > 0 ? 1 / +it.photoAr : 1}" loading="lazy">`;
-  return drawing(it);
+  return noPhoto(it, 'No photo yet');
 }
 
 /* ---------- state ---------- */
 let items = {}, prices = {}, hist = {}, hearts = {}, status = null;
 let view = {tab: 'Mug', filter: [], q: ''}, menuId = null, editing = null, undoFn = null, tt;
-const isOn = it => it.active !== false;
+// Styles the daily check added (they carry photoSrc) stay out of sight until their real photo is saved.
+const isOn = it => it.active !== false && (!!it.photo || it.photoSrc == null);
 // Market value = average (mean) of all current per-piece asking prices, every retailer counted.
 const value = id => {
   const pr = prices[id]; if (!pr) return null;
